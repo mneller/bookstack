@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookstack
+  namespace: bookstack
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: bookstack
+
+  template:
+    metadata:
+      labels:
+        app: bookstack
+
+    spec:
+      containers:
+        - name: bookstack
+          image: lscr.io/linuxserver/bookstack:latest
+
+          ports:
+            - containerPort: 80
+
+          env:
+            - name: PUID
+              value: "1000"
+
+            - name: PGID
+              value: "1000"
+
+            - name: TZ
+              value: "Europe/Zurich"
+
+            - name: APP_URL
+              value: "http://bookstack.home.arpa"
+
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bookstack-secrets
+                  key: APP_KEY
+
+            - name: DB_HOST
+              value: bookstack-db
+
+            - name: DB_PORT
+              value: "3306"
+
+            - name: DB_DATABASE
+              value: bookstack
+
+            - name: DB_USERNAME
+              value: bookstack
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bookstack-secrets
+                  key: MARIADB_PASSWORD
+
+          volumeMounts:
+            - name: bookstack-storage
+              mountPath: /config
+
+      volumes:
+        - name: bookstack-storage
+          hostPath:
+            path: /srv/bookstack/storage
+            type: Directory
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookstack
+  namespace: bookstack
+
+spec:
+  type: LoadBalancer
+
+  loadBalancerIP: 192.168.44.208
+
+  selector:
+    app: bookstack
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
