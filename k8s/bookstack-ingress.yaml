@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstack
+  namespace: bookstack
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - bookstack.home.arpa
+      secretName: bookstack-tls
+  rules:
+    - host: bookstack.home.arpa
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bookstack
+                port:
+                  number: 80
