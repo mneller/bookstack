@@ -34,7 +34,7 @@ spec:
               value: "Europe/Zurich"
 
             - name: APP_URL
-              value: "http://bookstack.home.arpa"
+              value: "https://bookstack.home.arpa"
 
             - name: APP_KEY
               valueFrom:
@@ -78,9 +78,7 @@ metadata:
   namespace: bookstack
 
 spec:
-  type: LoadBalancer
-
-  loadBalancerIP: 192.168.44.208
+  type: ClusterIP
 
   selector:
     app: bookstack
